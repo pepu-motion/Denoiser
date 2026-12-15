@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node test.js",
     "start": "electron .",
-    "build": "node build.js"
+    "build": "node build.js",
+    "build:mac": "bash scripts/build-mac.sh"
   },
   "keywords": [],
   "author": "",

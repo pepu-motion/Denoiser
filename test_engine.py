@@ -7,7 +7,12 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(sys.executable).parents[1] / "denoiser"))
+sys.path.insert(
+    0,
+    str(
+        Path(sys.executable).parents[2 if sys.platform == "darwin" else 1] / "denoiser"
+    ),
+)
 import solver
 import app
 

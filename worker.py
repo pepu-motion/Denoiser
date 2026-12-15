@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, sys.argv[1])
 import app
 import solver
+from inference import use_coreml
 
 work = pathlib.Path(sys.argv[2])
 
@@ -20,7 +21,9 @@ def progress(stage, frac):
 
 emit(
     models=[app.MODEL],
-    gpu=solver.kernels()[0].device.name if solver.kernels() else "CPU",
+    gpu=solver.kernels()[0].device.name
+    if solver.kernels()
+    else ("Core ML / CPU" if use_coreml() else "CPU"),
 )
 for line in sys.stdin:
     try:

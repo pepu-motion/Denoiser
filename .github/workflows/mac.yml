@@ -1,0 +1,40 @@
+name: macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Download ONNX models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download models-v1 --repo "$GITHUB_REPOSITORY" -p '*.onnx' -D models
+      - run: npm run build:mac
+      - name: Verify archived application
+        run: |
+          mv dist/Denoiser.app dist/original.app
+          ditto -x -k "dist/Denoiser-macOS-$(uname -m).zip" dist
+          codesign --verify --deep --strict dist/Denoiser.app
+          npm test -- --dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Denoiser-${{ matrix.os }}
+          path: dist/Denoiser-macOS-*.zip
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: ignore

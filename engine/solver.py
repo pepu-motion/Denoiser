@@ -4,16 +4,19 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-import pyopencl as cl
+import sys
+
+if sys.platform == "win32":
+    import pyopencl as cl
 
 
 @cache
 def kernels():
+    if sys.platform != "win32":
+        return None
     try:
         return build_kernels()
     except cl.Error as exc:
-        import sys
-
         print(f"OpenCL unavailable: {exc}", file=sys.stderr)
         return None
 

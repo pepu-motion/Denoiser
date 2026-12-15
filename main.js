@@ -2,12 +2,19 @@ const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const fs = require("fs"),
   path = require("path"),
   { spawn } = require("child_process");
+const mac = process.platform === "darwin";
 const root = app.isPackaged
   ? process.resourcesPath
-  : path.resolve(__dirname, "dist/Denoiser/resources");
+  : path.resolve(
+      __dirname,
+      mac ? "dist/Denoiser.app/Contents/Resources" : "dist/Denoiser/resources",
+    );
 let win, worker, tmp, pending, ready, latest;
 function boot() {
-  const exe = path.join(root, "python/python.exe");
+  const exe = path.join(
+    root,
+    mac ? "python/bin/python3.12" : "python/python.exe",
+  );
   const proc = (worker = spawn(
     exe,
     [
@@ -117,7 +124,10 @@ ipcMain.handle("save", async (e, id, bits, name, lang) => {
 ipcMain.on("window", (e, action) => {
   if (action === "close") win.close();
   if (action === "min") win.minimize();
-  if (action === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
+  if (action === "max") {
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  }
 });
 app.whenReady().then(() => {
   tmp = fs.mkdtempSync(path.join(app.getPath("temp"), "denoiser-"));

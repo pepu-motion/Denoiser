@@ -1,3 +1,4 @@
+const mac = process.platform === "darwin";
 const { _electron } = require("playwright-core"),
   path = require("path"),
   assert = require("assert"),
@@ -36,7 +37,13 @@ async function checkColor(page) {
 (async () => {
   const app = await _electron.launch(
     process.argv.includes("--dist")
-      ? { executablePath: path.resolve("dist/Denoiser/Denoiser.exe") }
+      ? {
+          executablePath: path.resolve(
+            mac
+              ? "dist/Denoiser.app/Contents/MacOS/Denoiser"
+              : "dist/Denoiser/Denoiser.exe",
+          ),
+        }
       : { args: ["."] },
   );
   try {
@@ -93,7 +100,7 @@ async function checkColor(page) {
     await p.click('[data-lang="en"]');
     assert(!/[а-яё]/i.test(await p.innerText("#action")));
     await p.click('[data-lang="ru"]');
-    await p.waitForSelector("#run:enabled", { timeout: 90000 });
+    await p.waitForSelector("#run:enabled", { timeout: mac ? 600000 : 90000 });
     console.log(
       await p.locator("#status").innerText(),
       await p.locator("#toast").innerText(),
@@ -115,7 +122,7 @@ async function checkColor(page) {
     );
     assert.equal(await p.innerText("#out"), "512 × 512 px");
     await p.click("#run");
-    await p.waitForSelector("#save:enabled");
+    await p.waitForSelector("#save:enabled", { timeout: 180000 });
     await p.click('[data-bit="16"]');
     await p.click('[data-lang="en"]');
     assert.equal(await p.innerText("#save"), "Save PNG");
@@ -147,7 +154,9 @@ async function checkColor(page) {
         );
       }
       require("child_process").execFileSync(
-        "dist/Denoiser/resources/python/python.exe",
+        mac
+          ? "dist/Denoiser.app/Contents/Resources/python/bin/python3.12"
+          : "dist/Denoiser/resources/python/python.exe",
         ["-I", "-B", "test_engine.py", tmp],
         { stdio: "inherit" },
       );

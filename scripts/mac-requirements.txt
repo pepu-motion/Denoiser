@@ -1,0 +1,5 @@
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+onnxruntime==1.23.2
+scikit-image==0.26.0
+packaging==26.4

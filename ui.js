@@ -375,11 +375,16 @@ $("save").onclick = async () => {
     showError(e, "Не удалось сохранить PNG");
   }
 };
+if (navigator.platform.startsWith("Mac")) {
+  for (const key of document.querySelectorAll("kbd"))
+    key.textContent = key.textContent.replace("Ctrl", "⌘");
+}
 window.onkeydown = (e) => {
   if (dialog.open || e.target.tagName === "SELECT") return;
-  if (e.ctrlKey && e.code === "KeyO") $("open").click();
-  if (e.ctrlKey && e.code === "KeyS") $("save").click();
-  if (e.ctrlKey && e.code === "Digit0") $("fit").click();
+  const shortcut = e.ctrlKey || e.metaKey;
+  if (shortcut && e.code === "KeyO") $("open").click();
+  if (shortcut && e.code === "KeyS") $("save").click();
+  if (shortcut && e.code === "Digit0") $("fit").click();
   if (
     e.code === "Enter" &&
     !e.repeat &&
