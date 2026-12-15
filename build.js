@@ -1,4 +1,4 @@
-const fs = require("fs");
+﻿const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const research = path.resolve("../research");
@@ -136,7 +136,7 @@ async function build() {
     "node_modules/lucide/LICENSE",
   ])
     copy(f, res + "/app/" + f);
-  copy("engine", res + "/denoiser");
+  copy("engine", res + "/denoiser", (p) => !p.endsWith(".cpp"));
   // Import the worker in isolation before replacing a working build.
   const ready = execFileSync(
     res + "/python/python.exe",

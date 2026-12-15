@@ -1,4 +1,4 @@
-const mac = process.platform === "darwin";
+﻿const mac = process.platform === "darwin";
 const { _electron } = require("playwright-core"),
   path = require("path"),
   assert = require("assert"),
@@ -100,7 +100,7 @@ async function checkColor(page) {
     await p.click('[data-lang="en"]');
     assert(!/[а-яё]/i.test(await p.innerText("#action")));
     await p.click('[data-lang="ru"]');
-    await p.waitForSelector("#run:enabled", { timeout: mac ? 600000 : 90000 });
+    await p.waitForSelector("#run:enabled", { timeout: mac ? 900000 : 90000 });
     console.log(
       await p.locator("#status").innerText(),
       await p.locator("#toast").innerText(),

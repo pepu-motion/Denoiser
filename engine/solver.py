@@ -38,6 +38,8 @@ def build_kernels():
 
 
 def solve(image, d, wx, wy, lam, a):
+    if sys.platform == "darwin":
+        return solve_native(image, d, wx, wy, lam, a)
     if not kernels() or min(d.shape) < 2:
         return solve_cpu(image, d, wx, wy, lam, a)
     q, apply, step_x, step_p = kernels()
@@ -130,3 +132,38 @@ def solve_cpu(image, d, wx, wy, lam, a):
         p = z + (new / np.maximum(rz, 1e-300)) * p
         rz = new
     return np.ascontiguousarray((f + x).transpose(1, 2, 0), np.float32), it
+
+
+@cache
+def native_function():
+    import ctypes as ct
+
+    lib = ct.CDLL(str(Path(__file__).with_name("solver_cpu.dylib")))
+    fn = lib.denoiser_solve
+    matrix = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
+    fn.argtypes = [matrix] * 5 + [
+        ct.c_int,
+        ct.c_int,
+        ct.c_double,
+        ct.c_int,
+        ct.c_double,
+    ]
+    fn.restype = ct.c_int
+    return fn
+
+
+def solve_native(image, d, wx, wy, lam, a):
+    h, w = d.shape
+    if (
+        image.shape != (h, w, 3)
+        or wx.shape != (h, w - 1)
+        or wy.shape != (h - 1, w)
+        or h * w > 64_000_000
+    ):
+        raise ValueError("Invalid solver grid")
+    arrays = [np.ascontiguousarray(x, np.float32) for x in (image, d, wx, wy)]
+    out = np.empty_like(arrays[0])
+    it = native_function()(*arrays, out, h, w, lam, a.cg_iters, a.tol)
+    if it < 0:
+        raise MemoryError("Unable to allocate solver workspace")
+    return out, it

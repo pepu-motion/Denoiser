@@ -36,6 +36,8 @@ cp -R assets main.js preload.js index.html style.css ui.js locale.js worker.py p
 cp node_modules/lucide/dist/umd/lucide.min.js "$res/app/node_modules/lucide/dist/umd/"
 cp node_modules/lucide/LICENSE "$res/app/node_modules/lucide/"
 cp engine/*.py "$res/denoiser/"
+clang++ -O3 -std=c++17 -ffp-contract=off -dynamiclib engine/solver_cpu.cpp -o "$res/denoiser/solver_cpu.dylib"
+codesign --force -s - "$res/denoiser/solver_cpu.dylib"
 (cd models && shasum -a 256 -c ../scripts/models.sha256)
 cp models/{anime,drunet}.onnx "$res/denoiser/models/"
 url="https://releases.astral.sh/github/python-build-standalone/releases/download/20261110/cpython-3.12.16%2B20261110-${triple}-apple-darwin-install_only_stripped.tar.gz"

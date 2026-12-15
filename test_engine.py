@@ -40,7 +40,7 @@ for bits in [8, 16]:
     np.testing.assert_array_equal(png[..., 3], (expected * (2**bits - 1)).round())
 print("RGBA 8/16 alpha OK")
 
-if solver.kernels():
+if solver.kernels() or sys.platform == "darwin":
     rng = np.random.default_rng(42)
     h, w = 53, 75
     image = rng.random((h, w, 3), np.float32)
@@ -52,4 +52,7 @@ if solver.kernels():
     result, steps = solver.solve(*args)
     assert it == steps
     np.testing.assert_allclose(result, ref, rtol=0, atol=1e-7)
-    print("OpenCL solver OK", solver.kernels()[0].device.name)
+    print(
+        "Solver OK",
+        solver.kernels()[0].device.name if solver.kernels() else "macOS CPU",
+    )
