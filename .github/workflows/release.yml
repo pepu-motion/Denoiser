@@ -1,0 +1,39 @@
+name: Release tested macOS archives
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Successful macOS workflow run ID on main
+        required: true
+        type: string
+      tag:
+        description: New release tag, for example v1.0.0
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish both verified archives from the same commit
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_ID" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_ID" --jq '
+            select(.path == ".github/workflows/mac.yml" and .head_branch == "main" and .event == "workflow_dispatch" and .conclusion == "success") | .head_sha')
+          [[ "$commit" =~ ^[a-f0-9]{40}$ ]]
+          gh run download "$BUILD_ID" --pattern 'Denoiser-macos-15*' --dir artifacts
+          archives=(artifacts/Denoiser-macos-15/Denoiser-macOS-arm64.zip artifacts/Denoiser-macos-15-intel/Denoiser-macOS-x86_64.zip)
+          for file in "${archives[@]}"; do unzip -tq "$file"; done
+          sha256sum "${archives[@]}" | sed 's#artifacts/[^/]*/##' > SHA256SUMS
+          gh release create "$TAG" --target "$commit" --title "Denoiser $TAG for macOS" \
+            --notes "macOS 15 or later. Choose arm64 for Apple Silicon or x86_64 for Intel. Ad hoc signed, not notarized by Apple. Includes DRUNet and AnimeSharp V4 2x (CC BY-NC-SA 4.0, non-commercial use)." \
+            "${archives[@]}" SHA256SUMS
