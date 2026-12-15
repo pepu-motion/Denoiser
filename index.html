@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+  /><title>Denoiser</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <img src="assets/icon.png" width="29" /><b>Denoiser</b><em></em
+    ><button id="open"><i data-lucide="folder-open"></i>Открыть</button>
+    <div id="filename">
+      <i data-lucide="image"></i><span id="name">source.png</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="group" id="language" role="group" aria-label="Язык интерфейса">
+      <button data-lang="ru" lang="ru" title="Русский">RU</button>
+      <button data-lang="en" lang="en" title="English">EN</button>
+    </div>
+    <button id="help" title="Горячие клавиши">
+      <i data-lucide="circle-help"></i></button
+    ><em></em>
+    <button data-act="min" title="Свернуть"><i data-lucide="minus"></i></button
+    ><button data-act="max" title="Развернуть">
+      <i data-lucide="square"></i></button
+    ><button data-act="close" title="Закрыть"><i data-lucide="x"></i></button>
+  </header>
+  <main>
+    <article>
+      <div id="view">
+        <div id="paper">
+          <img id="after" src="assets/demo_8.png" /><img
+            id="before"
+            src="assets/source.png"
+          />
+          <div id="line" tabindex="0" role="slider" aria-label="Сравнение">
+            <b><i data-lucide="chevrons-left-right"></i></b>
+          </div>
+        </div>
+        <span class="tag" id="left">До</span
+        ><span class="tag" id="right">После</span>
+      </div>
+      <nav>
+        <div class="group">
+          <button data-mode="before" title="Оригинал">
+            <i data-lucide="image"></i></button
+          ><button data-mode="split" title="Сравнить">
+            <i data-lucide="columns-2"></i>Сравнение</button
+          ><button data-mode="after" title="Результат">
+            <i data-lucide="sparkles"></i>
+          </button>
+        </div>
+        <em></em
+        ><button id="minus" title="Отдалить"><i data-lucide="minus"></i></button
+        ><button id="zoom" title="Реальный размер">100%</button
+        ><button id="plus" title="Приблизить"><i data-lucide="plus"></i></button
+        ><em></em
+        ><button id="fit" title="Вписать в окно">
+          <i data-lucide="maximize"></i>
+        </button>
+      </nav>
+      <footer>
+        <i data-lucide="scan"></i><span id="size"></span><em></em
+        ><span id="format"></span>
+        <div class="spacer"></div>
+        <span class="dot"></span><span id="gpu">Запуск движка…</span>
+      </footer>
+      <div id="toast" hidden></div>
+      <div id="drop" hidden>Отпустите изображение</div>
+    </article>
+    <aside>
+      <h1>
+        Настройки<button id="reset" title="Сбросить настройки">
+          <i data-lucide="rotate-ccw"></i>Сбросить
+        </button>
+      </h1>
+      <div class="scroll">
+        <section>
+          <h2>
+            <i data-lucide="waves"></i>Шумоподавление<input
+              class="toggle"
+              type="checkbox"
+              id="clean"
+              checked
+              aria-label="Шумоподавление"
+            />
+          </h2>
+          <div id="adjust">
+            <div class="group" id="presets">
+              <button data-val="12">Мягко</button
+              ><button data-val="18">Стандарт</button
+              ><button data-val="25">Сильно</button>
+            </div>
+            <label for="strength">Сила очистки<output id="sv"></output></label
+            ><input type="range" id="strength" min="1" max="50" value="18" />
+            <label for="sharp">Резкость краёв<output id="hv"></output></label
+            ><input
+              type="range"
+              id="sharp"
+              min="1"
+              max="2"
+              step="0.05"
+              value="1.2"
+            />
+          </div>
+        </section>
+        <section>
+          <h2>
+            <i data-lucide="scaling"></i>Увеличение 2×<input
+              class="toggle"
+              type="checkbox"
+              id="up"
+              aria-label="Увеличение 2×"
+            />
+          </h2>
+          <small id="upOptions" hidden
+            >AnimeSharp V4 · CC BY-NC-SA 4.0<br />Для некоммерческого
+            использования</small
+          >
+        </section>
+        <section>
+          <h2><i data-lucide="file-image"></i>Результат</h2>
+          <label>Размер<span id="out"></span></label>
+          <label>Формат<span>PNG</span></label
+          ><label
+            >Глубина цвета
+            <div class="group">
+              <button data-bit="8">8 бит</button
+              ><button data-bit="16">16 бит</button>
+            </div></label
+          >
+        </section>
+      </div>
+      <div class="actions">
+        <div id="status"></div>
+        <button id="run">
+          <i data-lucide="sparkles"></i
+          ><span id="action">Обработать</span></button
+        ><button id="save"><i data-lucide="download"></i>Сохранить PNG</button>
+      </div>
+    </aside>
+  </main>
+  <input
+    id="file"
+    type="file"
+    hidden
+    accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff"
+  />
+  <dialog>
+    <button id="dismiss" title="Закрыть"><i data-lucide="x"></i></button>
+    <h2>Горячие клавиши</h2>
+    <p>Открыть изображение <kbd>Ctrl + O</kbd></p>
+    <p>Вставить из буфера <kbd>Ctrl + V</kbd></p>
+    <p>Обработать <kbd>Enter</kbd></p>
+    <p>Сохранить PNG <kbd>Ctrl + S</kbd></p>
+    <p>Показать оригинал <kbd>Зажать пробел</kbd></p>
+    <p>Вписать в окно <kbd>Ctrl + 0</kbd></p>
+    <p>Масштаб <kbd>Колесо мыши</kbd></p>
+  </dialog>
+  <script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
+  <script src="locale.js"></script>
+  <script src="ui.js"></script>
+</html>

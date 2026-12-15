@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+screen*.png
+__pycache__/
+.build-deps/
+
+.ruff_cache/
+*.zip
+ENGINE.md
+.DS_Store
+models/

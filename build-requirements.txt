@@ -1,0 +1,9 @@
+onnx==1.23.2
+protobuf==7.37.0
+ml-dtypes==0.7.0
+onnxruntime-directml==1.24.4
+pyopencl==2026.1.5
+pytools==2026.1.1
+platformdirs==4.15.1
+siphash24==1.9
+opencv-python-headless==5.1.0.95

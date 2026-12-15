@@ -1,0 +1,24 @@
+{
+  "name": "denoiser",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "electron .",
+    "build": "node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "rcedit": "^5.0.2"
+  },
+  "dependencies": {
+    "lucide": "^1.91.0"
+  }
+}
